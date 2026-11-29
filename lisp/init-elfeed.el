@@ -357,6 +357,7 @@
           ("https://treats.kagi.com/changelog/assistant/feed.xml" :title "Kagi" kagi assistant changelog)
           ("https://treats.kagi.com/changelog/search/feed.xml"  :title "Kagi" kagi search changelog)
           ("https://treats.kagi.com/changelog/translate/feed.xml" :title "Kagi" kagi translate changelog)
+          ("https://idlip.in/index.xml" :title "Dilip" emacs)
           ;; !!no-update, but you can fetch them manually
           ("https://z.arlmy.me/atom.xml" :title "素生" :no-update t blaugust2026)
           ("https://manateelazycat.github.io/feed.xml" :title "Andy Stewart" :no-update t emacs)
