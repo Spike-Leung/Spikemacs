@@ -7,6 +7,7 @@
 (require 'cl-lib)
 (require 'denote)
 (require 'init-ox-override)
+(require 'init-denote)
 
 
 
@@ -17,6 +18,9 @@
 (defconst spike-leung/org-publish-default-publishing-directory
   "~/git/taxodium/publish"
   "Default `:publishing-directory'.")
+
+(defconst spike-leung/blog-base-url "https://taxodium.ink/"
+  "Base URL of the blog.  It must end with a slash.")
 
 
 
@@ -325,6 +329,7 @@ If heading does not already exist."
            :html-postamble spike-leung/html-postamble
            :auto-sitemap nil
            :author "Spike Leung"
+           :base-url ,spike-leung/blog-base-url
            :email "l-yanlei@hotmail.com")
 
           ("draft"
@@ -342,6 +347,7 @@ If heading does not already exist."
            :html-postamble spike-leung/html-postamble
            :html-preamble ,spike-leung/html-preamble-content
            :author "Spike Leung"
+           :base-url ,spike-leung/blog-base-url
            :email "l-yanlei@hotmail.com")
 
           ("blackhole"
@@ -360,6 +366,7 @@ If heading does not already exist."
            :html-preamble ,spike-leung/html-preamble-content
            :html-postamble spike-leung/html-postamble
            :author "Spike Leung"
+           :base-url ,spike-leung/blog-base-url
            :email "l-yanlei@hotmail.com")
 
           ("index"
@@ -376,6 +383,7 @@ If heading does not already exist."
            :publishing-function spike-leung/org-publish-index
            :html-htmlize-output-type css
            :author "Spike Leung"
+           :base-url ,spike-leung/blog-base-url
            :email "l-yanlei@hotmail.com")
 
           ("all" :components ("posts" "blackhole" "index")))))
@@ -391,6 +399,21 @@ If heading does not already exist."
 
 (advice-remove 'org-publish #'spike-leung/org-publish-after-callback)
 (advice-add 'org-publish :after #'spike-leung/org-publish-after-callback)
+
+(defun spike-leung/org-publish--with-denote-cache (orig &rest args)
+  "Run ORIG with a publish-scoped denote path and keyword cache.
+The cache lives only for the duration of one `org-publish-projects'
+call, so it can never go stale between publishes."
+  (let ((spike-leung/denote--path-cache (make-hash-table :test #'equal))
+        (spike-leung/denote--export-file-name-cache (make-hash-table :test #'equal))
+        (denote-get-path-by-id-function #'spike-leung/denote--path-cache-get))
+    (apply orig args)))
+
+;; `org-publish-projects' 是 `org-publish' / `org-publish-all' 共用的進入點
+(with-eval-after-load 'ox-publish
+  (advice-add 'org-publish-projects :around
+              #'spike-leung/org-publish--with-denote-cache))
+
 
 
 

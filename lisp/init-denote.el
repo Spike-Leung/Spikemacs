@@ -13,7 +13,7 @@
 
 
 (use-package denote
-   :straight (denote
+  :straight (denote
              :type git
              :host github
              :repo "protesilaos/denote"
@@ -96,7 +96,7 @@ function)."
            (signature (denote-retrieve-filename-signature file))
            (title (denote-retrieve-title-or-filename file type))
            (region-text (denote--get-active-region-content))
-           (subtitle (spike-leung/my-denote--get-subtitle file)))
+           (subtitle (spike-leung/denote--get-subtitle file)))
       (cond
        (region-text region-text)
        ((and signature title) (format "%s  %s" signature title))
@@ -110,62 +110,6 @@ function)."
 (use-package denote-org
   :commands
   (denote-org-dblock-insert-links))
-
-
-;;; make denote-link-ol-export support #+export_file_name
-;; see also: https://jiewawa.me/2024/03/blogging-with-denote-and-hugo/
-(defun spike-leung/my-denote--get-export-file-name (file)
-  "Find #+export_file_name in FILE and return its value.
-Return nil if not found or FILE does not exist."
-  (when (and file (file-exists-p file))
-    (with-temp-buffer
-      (insert-file-contents file)
-      (goto-char (point-min))
-      (when (re-search-forward "^#\\+export_file_name: \\(.*\\)$" nil t)
-	(string-trim (match-string-no-properties 1))))))
-
-(defun spike-leung/my-denote--get-subtitle (file)
-  "Find #+subtitle in FILE and return its value.
-Return nil if not found or FILE does not exist."
-  (when (and file (file-exists-p file))
-    (with-temp-buffer
-      (insert-file-contents file)
-      (goto-char (point-min))
-      (when (re-search-forward "^#\\+subtitle: \\(.*\\)$" nil t)
-	(string-trim (match-string-no-properties 1))))))
-
-(defun spike-leung/denote-link-ol-export (link description format)
-  "Export a `denote:' link from Org files.
-The LINK, DESCRIPTION, and FORMAT are handled by the export
-backend."
-  (pcase-let* ((`(,path ,query ,file-search) (denote-link--ol-resolve-link-to-target link :full-data))
-	       (export-file-name (when path (spike-leung/my-denote--get-export-file-name path)))
-	       (anchor (if export-file-name
-			   export-file-name
-			 (when path (file-relative-name (file-name-sans-extension path)))))
-	       (desc (cond
-		      (description)
-		      (file-search (format "denote:%s::%s" query file-search))
-		      (t (concat "denote:" query))))
-               (ext org-html-extension))
-    (if path
-        (pcase format
-	  ('html (if file-search
-		     (format "<a href=\"%s.%s%s\">%s</a>" (url-encode-url anchor) ext file-search desc)
-		   (format "<a href=\"%s.%s\">%s</a>" (url-encode-url anchor) ext desc)))
-	  ('latex (format "\\href{%s}{%s}" (replace-regexp-in-string "[\\{}$%&_#~^]" "\\\\\\&" path) desc))
-	  ('texinfo (format "@uref{%s,%s}" path desc))
-	  ('ascii (if file-search
-		      (format "[%s] <https://taxodium.ink/%s.html%s>" desc (url-encode-url anchor) file-search )
-		    (format "[%s] <https://taxodium.ink/%s.html>"  desc (url-encode-url anchor))))
-	  ('md (format "[%s](%s)" desc path))
-	  (_ path))
-      (format-message "[[Denote query for `%s']]" query))))
-
-;; 修改 `denote:' 链接的导出，使其读取 `#+export_file_name'
-(add-hook 'org-export-before-processing-hook
-          #'(lambda (backend)
-              (org-link-set-parameters "denote" :export #'spike-leung/denote-link-ol-export)))
 
 
 
@@ -179,6 +123,129 @@ backend."
   (setq
    denote-journal-directory "~/notes/journal"
    denote-journal-title-format "%Y-%m-%d %a %X"))
+
+
+
+(defconst spike-leung/denote--header-limit 8000
+  "Number of bytes read from a file header when looking for keywords.")
+
+(defvar spike-leung/denote--path-cache nil
+  "Publish-time cache used by `spike-leung/denote--path-cache-get'.
+Value is a hash table of `denote-directories' results to identifier
+tables.  When nil, lookups go through `denote-get-path-by-id'.")
+
+(defvar spike-leung/denote--export-file-name-cache nil
+  "Publish-time cache for `spike-leung/denote--get-export-file-name'.
+Value is a hash table of file names to keyword values.")
+
+(defun spike-leung/denote--read-keyword (file keyword)
+  "Return the value of KEYWORD in FILE, or nil if not found.
+KEYWORD is the keyword name without the `#+' prefix.  Only the
+beginning of FILE is read, with a fallback to the whole file when
+the keyword may be past the truncation point."
+  (let ((regexp (format "^#\\+%s:[ \t]*\\(.*\\)$" (regexp-quote keyword)))
+        (limit spike-leung/denote--header-limit)
+        (size (file-attribute-size (file-attributes file))))
+    (with-temp-buffer
+      (insert-file-contents file nil 0 (min size limit))
+      (goto-char (point-min))
+      (cond
+       ((re-search-forward regexp nil t)
+        (string-trim (match-string-no-properties 1)))
+       ((<= size limit) nil)
+       (t
+        (erase-buffer)
+        (insert-file-contents file)
+        (goto-char (point-min))
+        (when (re-search-forward regexp nil t)
+          (string-trim (match-string-no-properties 1))))))))
+
+(defun spike-leung/denote--get-export-file-name (file)
+  "Find #+export_file_name in FILE and return its value.
+Return nil if not found or FILE does not exist.  Cached per file
+when `spike-leung/denote--export-file-name-cache' is non-nil."
+  (when (and file (file-exists-p file))
+    (if (not spike-leung/denote--export-file-name-cache)
+        (spike-leung/denote--read-keyword file "export_file_name")
+      (let ((cached (gethash file spike-leung/denote--export-file-name-cache 'cache-miss)))
+        (if (not (eq cached 'cache-miss))
+            cached
+          (puthash file
+                   (spike-leung/denote--read-keyword file "export_file_name")
+                   spike-leung/denote--export-file-name-cache))))))
+
+(defun spike-leung/denote--get-subtitle (file)
+  "Find #+subtitle in FILE and return its value.
+Return nil if not found or FILE does not exist."
+  (when (and file (file-exists-p file))
+    (spike-leung/denote--read-keyword file "subtitle")))
+
+(defun spike-leung/denote--build-path-table ()
+  "Return hash table mapping denote identifier to a list of files.
+Built from `denote-directory-files' with the current silo."
+  ;; 用 `equal'，衹要結構和內容相同即相等
+  (let ((table (make-hash-table :test #'equal)))
+    (dolist (file (denote-directory-files nil nil nil nil :has-identifier))
+      ;; 可能在在 identifier 相同的文件，這裡 gethash 先讀取現有的，然後合併
+      (push file (gethash (denote-retrieve-filename-identifier file) table)))
+    table))
+
+(defun spike-leung/denote--path-cache-get (id)
+  "Return absolute path of denote ID string, using the publish cache."
+  (if (not spike-leung/denote--path-cache)
+      (denote-get-path-by-id id)
+    (let* ((dirs (denote-directories))
+           (table (or (gethash dirs spike-leung/denote--path-cache)
+                      (puthash dirs
+                               (spike-leung/denote--build-path-table)
+                               spike-leung/denote--path-cache)))
+           (files (gethash id table)))
+      (cond
+       ((null files) nil)
+       ;; 衹有一個文件
+       ((null (cdr files)) (car files))
+       ;; 多個文件按最權威的取
+       (t (denote--get-path-by-id-pick-likely-authoritative-file files))))))
+
+;;; make denote-link-ol-export support #+export_file_name
+;; see also: https://jiewawa.me/2024/03/blogging-with-denote-and-hugo/
+(defun spike-leung/denote-link-ol-export (link description format &optional info)
+  "Export a `denote:' link from Org files.
+The LINK, DESCRIPTION, and FORMAT are handled by the export backend.
+INFO is the export communication channel plist."
+  (pcase-let* ((`(,path ,query ,file-search) (denote-link--ol-resolve-link-to-target link :full-data))
+	       (export-file-name (when path (spike-leung/denote--get-export-file-name path)))
+	       (anchor (if export-file-name
+			   export-file-name
+			 (when path (file-relative-name (file-name-sans-extension path)))))
+	       (desc (cond
+		      (description)
+		      (file-search (format "denote:%s::%s" query file-search))
+		      (t (concat "denote:" query))))
+               (ext org-html-extension)
+               (base-url (plist-get info :base-url)))
+    (if path
+        (pcase format
+	  ('html (if file-search
+		     (format "<a href=\"%s.%s%s\">%s</a>" (url-encode-url anchor) ext file-search desc)
+		   (format "<a href=\"%s.%s\">%s</a>" (url-encode-url anchor) ext desc)))
+	  ('latex (format "\\href{%s}{%s}" (replace-regexp-in-string "[\\{}$%&_#~^]" "\\\\\\&" path) desc))
+	  ('texinfo (format "@uref{%s,%s}" path desc))
+	  ('ascii (if base-url
+		      (format "[%s] <%s%s.%s%s>" desc base-url
+			      (url-encode-url anchor) ext (or file-search ""))
+		    (format "[%s] <denote:%s>" desc link)))
+	  ('md (format "[%s](%s)" desc path))
+	  (_ path))
+      (format-message "[[Denote query for `%s']]" query))))
+
+
+(defun spike-leung/denote-link-ol-export--register (_backend)
+  "Register `denote:' link export function for the current backend."
+  (org-link-set-parameters "denote" :export #'spike-leung/denote-link-ol-export))
+
+(add-hook 'org-export-before-processing-hook
+          #'spike-leung/denote-link-ol-export--register)
 
 
 
