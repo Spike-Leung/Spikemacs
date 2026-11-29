@@ -195,6 +195,20 @@ Return output file name."
     org-file))
 
 ;;; post publish function
+(defmacro spike-leung/org-publish--with-file-buffer (filename &rest body)
+  "Run BODY with a buffer visiting FILENAME kept alive.
+Unlike `org-with-file-buffer', the buffer is reused by every export
+call in BODY, so the file is visited only once per published file."
+  (declare (indent 1) (debug t))
+  `(let* ((org-publish--filename ,filename)
+          (org-publish--existing (get-file-buffer org-publish--filename))
+          (org-publish--buffer (find-file-noselect org-publish--filename t)))
+     (unwind-protect
+         (with-current-buffer org-publish--buffer
+           ,@body)
+       (unless (or org-publish--existing
+                   (not (buffer-live-p org-publish--buffer)))
+         (kill-buffer org-publish--buffer)))))
 
 (defun spike-leung/org-publish (plist filename pub-dir)
   "Publish function for posts.
@@ -205,9 +219,10 @@ PUB-DIR is the publishing directory.
 
 Return output file name."
   ;; generate .html file
-  (org-html-publish-to-html plist filename pub-dir)
-  (spike-leung/org-publish-copy-org-file-and-generate-txt-file plist filename pub-dir))
-
+  (spike-leung/org-publish--with-file-buffer
+   filename
+   (org-html-publish-to-html plist filename pub-dir)
+   (spike-leung/org-publish-copy-org-file-and-generate-txt-file plist filename pub-dir)))
 
 ;;; sitemap publish function
 
@@ -219,20 +234,22 @@ PLIST is the property list for the given project.
 PUB-DIR is the publishing directory.
 
 Return output file name."
-  (let ((output-filename (org-html-publish-to-html plist filename pub-dir)))
-    ;; Add subtitle to links which has subtitle.
-    ;; 这里应该用 `with-temp-buffer' 而不要用 `with-current-buffer' 和 '`find-file-noselect'
-    ;; see: https://emacs.stackexchange.com/questions/2868/whats-wrong-with-find-file-noselect
-    (with-temp-buffer
-      (insert-file-contents output-filename)
-      (goto-char (point-min))
-      (while (re-search-forward
-              (rx (group "<a" (*? anychar) ">" (*? anychar)) " - " (group (*? anychar)) (group "</a>"))
-              nil t)
-        (let ((subtitle (match-string 2)))
-          (replace-match (format "\\1\\3<span class=\"sitemap-subtitle\">%s</span>" subtitle))))
-      (write-region (point-min) (point-max) output-filename)))
-  (spike-leung/org-publish-copy-org-file-and-generate-txt-file plist filename pub-dir))
+  (spike-leung/org-publish--with-file-buffer
+   filename
+   (let ((output-filename (org-html-publish-to-html plist filename pub-dir)))
+     ;; Add subtitle to links which has subtitle.
+     ;; 这里应该用 `with-temp-buffer' 而不要用 `with-current-buffer' 和 '`find-file-noselect'
+     ;; see: https://emacs.stackexchange.com/questions/2868/whats-wrong-with-find-file-noselect
+     (with-temp-buffer
+       (insert-file-contents output-filename)
+       (goto-char (point-min))
+       (while (re-search-forward
+               (rx (group "<a" (*? anychar) ">" (*? anychar)) " - " (group (*? anychar)) (group "</a>"))
+               nil t)
+         (let ((subtitle (match-string 2)))
+           (replace-match (format "\\1\\3<span class=\"sitemap-subtitle\">%s</span>" subtitle))))
+       (write-region (point-min) (point-max) output-filename)))
+   (spike-leung/org-publish-copy-org-file-and-generate-txt-file plist filename pub-dir)))
 
 
 
