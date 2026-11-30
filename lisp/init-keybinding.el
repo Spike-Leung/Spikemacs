@@ -74,8 +74,7 @@
      ("i" "insert-image" spike-leung/insert-blog-images)
      ("a" "insert-album-wall (C-u: REGEXP, C-u C-u: ALL & REGEXP)" spike-leung/insert-album-wall)
      ("v" "insert-video" spike-leung/insert-blog-video)
-     ("p" "preview-current-post" spike-leung/preview-post)
-     ("t" "toggle-publish-draft" spike-leung/denote-toggle-publish-draft)])
+     ("p" "preview-current-post" spike-leung/preview-post)])
 
   (transient-define-prefix spike-leung/transient-consult ()
     ["Consult"
