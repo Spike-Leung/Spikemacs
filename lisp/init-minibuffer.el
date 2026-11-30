@@ -57,13 +57,29 @@
   (keymap-set embark-general-map "W" #'spike-leung/webjump-symbol-at-point)
   (keymap-set embark-region-map "W" #'spike-leung/webjump-symbol-at-point)
   (keymap-set embark-region-map "H" #'spike-leung/handian--query)
+  (keymap-set embark-url-map "D" #'spike-leung/embark--browse-url-domain)
   (add-to-list 'vertico-multiform-categories '(embark-keybinding grid))
   (setq prefix-help-command #'embark-prefix-help-command
         embark-auto-prefix-help-delay 5
         ;; 默認不彈出 Embark Actions 菜單，可以通過 C-h 喚醒
         embark-indicators '(embark-minimal-indicator
                             embark-highlight-indicator
-                            embark-isearch-highlight-indicator)))
+                            embark-isearch-highlight-indicator))
+
+  (defun spike-leung/embark--url-domain (url)
+    "Return scheme://host[:port] for URL, dropping path, query and fragment."
+    (let* ((u (url-generic-parse-url url))
+           (scheme (or (url-type u) "https"))
+           (host (url-host u))
+           (port (url-portspec u)))
+      (when host
+        (format "%s://%s%s/" scheme host (if port
+                                             (format ":%s" port) "")))))
+
+  (defun spike-leung/embark--browse-url-domain (url)
+    "Open only the domain part of URL in a browser."
+    (interactive "sURL: ")
+    (browse-url (or (spike-leung/embark--url-domain url) url))))
 
 (use-package embark-consult)
 
