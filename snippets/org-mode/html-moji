@@ -3,4 +3,4 @@
 # key: moji
 # --
 
-@@html:<span role="img" aria-label="$1">$0</span>@@
+@@html:<span role="img" aria-label="$1" style="white-space: nowrap;">$0</span>@@

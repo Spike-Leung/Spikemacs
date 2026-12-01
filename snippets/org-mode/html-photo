@@ -1,0 +1,6 @@
+# -*- mode: snippet -*-
+# name: html markup for photo
+# key: ph
+# --
+
+@@html:<span class="date">@@攝於 `(format-time-string "%Y 年 %m 月 %d 日")`@@html:</span>@@
