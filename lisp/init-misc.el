@@ -27,10 +27,10 @@
 (use-package webjump
   :defer nil
   :config
-  (setq webjump-sites `(("Kagi (enable quick search with '?')" . [simple-query
-                                                                  "kagi.com"
-                                                                  "kagi.com/search?q="
-                                                                  ""])
+  (setq webjump-sites `(("Kagi (?: quick search, !ai: assistant)" . [simple-query
+                                                                         "kagi.com"
+                                                                         "kagi.com/search?q="
+                                                                         ""])
                         ;; see: https://help.kagi.com/kagi/translate/url-parameters.html
                         ("Translate" . [simple-query
                                         "translate.kagi.com"
@@ -43,8 +43,7 @@
                         ("漢典" . [simple-query
                                    "https://zdic.net"
                                    "https://zdic.net/search/?q="
-                                   ""])
-                        ))
+                                   ""])))
 
   (defun spike-leung/webjump-symbol-at-point (target)
     "获取光标下的 symbol 并通过 webjump 搜索。TARGET 是 `embark-act' 的对象。"
