@@ -161,7 +161,7 @@
                                         (command (styles +orderless-with-initialism))
                                         (variable (styles +orderless-with-initialism))
                                         (symbol (styles +orderless-with-initialism)))
-        orderless-component-separator #'orderless-escapable-split-on-space ;; allow escaping space with backslash!
+        orderless-component-separator #'orderless-escapable-split ;; allow escaping space with backslash!
         ;; Emacs 31: partial-completion behaves like substring
         completion-pcm-leading-wildcard t
         orderless-style-dispatchers (list #'+orderless-consult-dispatch
