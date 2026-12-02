@@ -165,7 +165,7 @@
           ("https://nothingissimple.ablatedsprocket.com/rss.xml" :title "Nothing Is Simple" emacs tech)
           ("https://onevcat.com/feed.xml" :title "OneV's Den")
           ("https://overreacted.io/rss.xml" :title "overreacted" frontend react)
-          ("https://www.owenyoung.com/atom.xml" :title "owenyoung")
+          ("https://www.owenyoung.com/atom.xml" :title "Owen Young")
           ("https://enocc.com/feed.xml" :title "Pablo Enoc")
           ("https://www.parkerchang.life/feed.xml" :title "Parker Chang" 台湾)
           ("http://www.aaronsw.com/2002/feeds/pgessays.rss" :title "Paul Graham" tech)
