@@ -104,8 +104,7 @@
      ("h" "漢典查單字" spike-leung/handian--query)
      ("m" "markdown-preview" spike-leung/transient-markdown)
      ("o" "olivetti" olivetti-mode)
-     ("t" "translate" spike-leung/transient-translate)
-     ("w" "webjump" webjump)])
+     ("t" "translate" spike-leung/transient-translate)])
 
   (transient-define-prefix spike-leung/transient-multi-cursors ()
     [:description
@@ -139,6 +138,7 @@
       ("G" "ghostel (C-u: new)" ghostel)
       ("m" "multi cursor" spike-leung/transient-multi-cursors)
       ("r" "register" spike-leung/transient-register)
+      ("w" "webjump" webjump)
       ("u" "utils" spike-leung/transient-commands)]]))
 
 (defun spike-leung/transient--no-menu (orig &rest args)
