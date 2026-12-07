@@ -74,7 +74,7 @@
   :config
   ;; remove unlike doric dark themes
   (setq doric-themes-dark-themes
-        (delq 'doric-pine doric-themes-dark-themes)))
+        (seq-difference doric-themes-dark-themes '(doric-pine doric-walnut))))
 
 (use-package au-themes
   :straight (au-themes :host github :repo "szymonwilczek/au-themes" :branch "main"))
