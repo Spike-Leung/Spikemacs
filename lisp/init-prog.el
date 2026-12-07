@@ -11,7 +11,7 @@
          ("C-c ! n" . flymake-goto-next-error)
          ("C-c ! c" . flymake-start))
   :config
-  (setq flymake-inline-diagnostics 'fancy
+  (setq flymake-inline-diagnostics 'short
         flymake-no-changes-timeout 1.5)
   (defvar-keymap flymake-repeat-map
     :doc "Repeat map for flymake commands."
