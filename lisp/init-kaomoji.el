@@ -81,6 +81,7 @@ With prefix arg or when QUERY is provided, search kaomoji by name."
     ;; Shy
     (("shy")                                    . "( 〃▽〃)")
     (("shy_1")                                    . "(*/ω＼)")
+    (("shy_2")                                    . "(◍'◡'◍)")
     (("don't see")                              . "(つд⊂)")
     (("don't see_1")                              . "(/ω＼)")
     ;; cry
