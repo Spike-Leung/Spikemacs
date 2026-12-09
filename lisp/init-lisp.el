@@ -28,7 +28,7 @@
 
 ;; Interactive Emacs Lisp pretty-printing
 (use-package ipretty
-  :hook (after-init . ipretty-mode))
+  :hook (lisp-mode . ipretty-mode))
 
 
 
