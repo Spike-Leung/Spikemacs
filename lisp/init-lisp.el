@@ -28,7 +28,12 @@
 
 ;; Interactive Emacs Lisp pretty-printing
 (use-package ipretty
-  :hook (lisp-mode . ipretty-mode))
+  :hook (lisp-mode . ipretty-mode)
+  :straight (ipretty
+             :type git
+             :host github
+             :repo "steckerhalter/ipretty"
+             :branch "master"))
 
 
 
