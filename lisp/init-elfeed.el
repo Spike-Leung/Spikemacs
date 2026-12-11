@@ -370,13 +370,7 @@
           ("https://manateelazycat.github.io/feed.xml" :title "Andy Stewart" :no-update t emacs)
           ("https://yangbear.bearblog.dev/feed/" :title "YangBear" :no-update t 台湾)
           ("https://wiwi.blog/blog/rss.xml" :title "Wiwi" :no-update t 台湾 blogblogClub)
-          ("https://carrot.tw/index.xml" :title "Carrot" :no-update t)
           ("https://shojiwax.com/feed/" :title "Ian Miller" :no-update t photo)
-          ("http://html5doctor.com/feed/" :title "HTML5 doctor" :no-update t weekly frontend )
-          ("https://bitfieldconsulting.com/posts?format=rss" :title "Bitfield Consulting" :no-update t tech go)
-          ("https://alexhsu.com/rss.xml" :title "Alex Hsu" :no-update t)
-          ("https://tw93.fun/feed.xml" :title "Tw93" :no-update t)
-          ("https://weekly.tw93.fun/rss.xml" :title "潮流周刊" :no-update t weekly)
           ("https://lenciel.com/feed.xml" :title "Lenciel" :no-update t)
           ("https://idlip.in/index.xml" :title "Dilip" :no-update t emacs)
           ;; !!!end
