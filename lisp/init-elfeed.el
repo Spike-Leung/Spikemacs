@@ -22,6 +22,7 @@
      (emacs elfeed-search-emacs-face)
      (podcast elfeed-search-podcast-face)
      (weekly elfeed-search-zine-face)
+     (links elfeed-search-zine-face)
      (zine elfeed-search-zine-face)
      (newsletter elfeed-search-zine-face)
      (frontend elfeed-search-frontend-face)
@@ -366,6 +367,7 @@
           ("https://treats.kagi.com/changelog/search/feed.xml"  :title "Kagi" kagi search changelog)
           ("https://treats.kagi.com/changelog/translate/feed.xml" :title "Kagi" kagi translate changelog)
           ("https://lemonj.blog/blog/atom.xml" :title "檬檬卷")
+          ("https://1byte.io/articles/index.xml" :title "江宏" tech)
           ;; !!no-update, but you can fetch them manually
           ("https://z.arlmy.me/atom.xml" :title "素生" :no-update t blaugust2026)
           ("https://manateelazycat.github.io/feed.xml" :title "Andy Stewart" :no-update t emacs)
@@ -442,6 +444,26 @@
             (elfeed-make-tagger :before "1 months ago"
                                 :remove 'unread))
 
+  (add-hook 'elfeed-new-entry-hook
+            (elfeed-make-tagger
+             :entry-title (rx (or (seq (any "wW") "eeknote")
+                                  "週報"
+                                  "周报"
+                                  "Good morning computer"
+                                  "weekly"
+                                  (seq "Week" (* anychar) "Digest")))
+             :add 'weekly))
+
+  (add-hook 'elfeed-new-entry-hook
+            (elfeed-make-tagger
+             :entry-title (rx (or
+                               ;; linkdump, Linkdump, link dump, Link Dump
+                               (seq (any "lL") "ink" (* space) (any "dD") "ump")
+                               (seq (any "lL") "inks:")
+                               (seq (any "zZ") "ine")
+                               (seq "Week" (* anychar) "Links")))
+             :add 'links))
+
 
   (defun spike-leung/preview-elfeed-with-olivetti ()
     "Preview elfeed with `olivetti-mode'."
@@ -482,7 +504,7 @@
         (insert "\n"))
       (insert "\n")
       (insert "這是从 [[https://github.com/emacs-elfeed/elfeed][elfeed]] 导出的个人訂閱数据，仅方便个人使用。\n\n
-具体見： [[https://taxodium.ink/export-elfeed-selected-entries-to-github-page-as-reading-list.html][导出 Elfeed 选中条目到 GitHub Page 作为 Reading List]]。\n\n")
+      具体見： [[https://taxodium.ink/export-elfeed-selected-entries-to-github-page-as-reading-list.html][导出 Elfeed 选中条目到 GitHub Page 作为 Reading List]]。\n\n")
       (org-mode)
       (org-export-to-file 'html "~/git/reading-list/index.html"))
     (message "Entries export to index.html")
@@ -496,7 +518,7 @@
              (message "Reading list synced.")
            (display-warning 'elfeed
                             "Reading list sync failed; see *reading-list-sync*"
-                            :error)))))))
+      :error)))))))
 
 (defun spike-leung/elfeed-reading-list-update (&rest _)
   "Auto push elfeed-search entries to reading list.
