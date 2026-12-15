@@ -527,7 +527,7 @@ Call in `elfeed-update-hook', only push when `elfeed-queue-count-total' is empty
   (when (= (elfeed-queue-count-total) 0)
     (spike-leung/elfeed-reading-list)))
 
-(add-hook 'elfeed-update-hooks #'spike-leung/elfeed-reading-list-update)
+;; (add-hook 'elfeed-update-hooks #'spike-leung/elfeed-reading-list-update)
 
 
 
