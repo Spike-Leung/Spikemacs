@@ -450,6 +450,7 @@
                                   "週報"
                                   "周报"
                                   "Good morning computer"
+                                  "What Else Is On?"
                                   "weekly"
                                   (seq "Week" (* anychar) "Digest")))
              :add 'weekly))
