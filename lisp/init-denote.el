@@ -110,6 +110,14 @@ function)."
 (use-package denote-org
   :commands
   (denote-org-dblock-insert-links))
+(use-package denote-data
+  :straight (denote-data
+             :type git
+             :host github
+             :repo "protesilaos/denote-data"
+             :branch "main")
+  :config
+  (denote-data-mode 1))
 
 
 
@@ -128,11 +136,6 @@ function)."
 
 (defconst spike-leung/denote--header-limit 8000
   "Number of bytes read from a file header when looking for keywords.")
-
-(defvar spike-leung/denote--path-cache nil
-  "Publish-time cache used by `spike-leung/denote--path-cache-get'.
-Value is a hash table of `denote-directories' results to identifier
-tables.  When nil, lookups go through `denote-get-path-by-id'.")
 
 (defvar spike-leung/denote--export-file-name-cache nil
   "Publish-time cache for `spike-leung/denote--get-export-file-name'.
@@ -179,33 +182,6 @@ when `spike-leung/denote--export-file-name-cache' is non-nil."
 Return nil if not found or FILE does not exist."
   (when (and file (file-exists-p file))
     (spike-leung/denote--read-keyword file "subtitle")))
-
-(defun spike-leung/denote--build-path-table ()
-  "Return hash table mapping denote identifier to a list of files.
-Built from `denote-directory-files' with the current silo."
-  ;; 用 `equal'，衹要結構和內容相同即相等
-  (let ((table (make-hash-table :test #'equal)))
-    (dolist (file (denote-directory-files nil nil nil nil :has-identifier))
-      ;; 可能在在 identifier 相同的文件，這裡 gethash 先讀取現有的，然後合併
-      (push file (gethash (denote-retrieve-filename-identifier file) table)))
-    table))
-
-(defun spike-leung/denote--path-cache-get (id)
-  "Return absolute path of denote ID string, using the publish cache."
-  (if (not spike-leung/denote--path-cache)
-      (denote-get-path-by-id id)
-    (let* ((dirs (denote-directories))
-           (table (or (gethash dirs spike-leung/denote--path-cache)
-                      (puthash dirs
-                               (spike-leung/denote--build-path-table)
-                               spike-leung/denote--path-cache)))
-           (files (gethash id table)))
-      (cond
-       ((null files) nil)
-       ;; 衹有一個文件
-       ((null (cdr files)) (car files))
-       ;; 多個文件按最權威的取
-       (t (denote--get-path-by-id-pick-likely-authoritative-file files))))))
 
 ;;; make denote-link-ol-export support #+export_file_name
 ;; see also: https://jiewawa.me/2024/03/blogging-with-denote-and-hugo/

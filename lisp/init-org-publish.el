@@ -400,21 +400,6 @@ If heading does not already exist."
 (advice-remove 'org-publish #'spike-leung/org-publish-after-callback)
 (advice-add 'org-publish :after #'spike-leung/org-publish-after-callback)
 
-(defun spike-leung/org-publish--with-denote-cache (orig &rest args)
-  "Run ORIG with a publish-scoped denote path and keyword cache.
-The cache lives only for the duration of one `org-publish-projects'
-call, so it can never go stale between publishes."
-  (let ((spike-leung/denote--path-cache (make-hash-table :test #'equal))
-        (spike-leung/denote--export-file-name-cache (make-hash-table :test #'equal))
-        (denote-get-path-by-id-function #'spike-leung/denote--path-cache-get))
-    (apply orig args)))
-
-;; `org-publish-projects' 是 `org-publish' / `org-publish-all' 共用的進入點
-(with-eval-after-load 'ox-publish
-  (advice-add 'org-publish-projects :around
-              #'spike-leung/org-publish--with-denote-cache))
-
-
 
 
 (provide 'init-org-publish)
