@@ -6,7 +6,8 @@
 
 (setq-default debugger-bury-or-kill 'kill)
 (setq-default initial-scratch-message
-              (concat ";; Happy hacking, " user-login-name " - Emacs ♥ you!\n\n"))
+              (concat ";; Happy hacking, " user-login-name " - Emacs ♥ you!\n"
+                      ";; This is `lisp-interaction-mode'. Type `C-j' to evaluate and print results.\n\n"))
 (require 'derived)
 
 (defvar spike-leung/lispy-modes
