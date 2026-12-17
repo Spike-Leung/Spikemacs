@@ -36,6 +36,10 @@
 ;; and improves the word-wrapping for CJK text mixed with Latin text.
 (setopt word-wrap-by-category t)
 
+;; Make native compilation silent.
+(when (native-comp-available-p)
+  (setq native-comp-async-report-warnings-errors 'silent))
+
 
 
 ;;; 从 https://emacsredux.com/blog/2026/04/07/stealing-from-the-best-emacs-configs/ 借鉴的配置
