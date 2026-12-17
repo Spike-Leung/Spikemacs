@@ -18,7 +18,6 @@
              :host github
              :repo "protesilaos/denote"
              :branch "main")
-  :after (org)
   :hook (dired-mode . denote-dired-mode) ; Apply colours to Denote names in Dired.
   :bind (("C-c n n" . spike-leung/denote-open-or-create--note)
 	 ("C-c n t" . spike-leung/denote-open-or-create--taxodium)
@@ -103,8 +102,7 @@ function)."
        ((and title subtitle) (format "%s - %s" title subtitle))
        (title (format "%s" title))
        (signature (format "%s" signature))
-       (t ""))))
-  )
+       (t "")))))
 
 (use-package denote-silo)
 (use-package denote-org
