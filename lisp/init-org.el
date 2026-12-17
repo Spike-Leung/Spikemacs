@@ -1,14 +1,13 @@
 ;;; init-org.el --- Insert description here -*- lexical-binding: t -*-
 ;;; Commentary:
-
 ;; Lots of stuff from http://doc.norang.ca/org-mode.html
-
 ;;; Code:
 
 
 
 ;; Key binding
 (use-package org
+  :demand t
   :bind (("C-c a" . org-agenda)
          ("C-c c" . org-capture)
          ("C-c l" . org-store-link)
@@ -174,6 +173,7 @@
       org-todo-repeat-to-state "REPEAT")
 
 
+
 (setq org-structure-template-alist '(("e" . "example")
                                      ("s" . "src")
                                      ("se" . "src emacs-lisp")
