@@ -30,7 +30,9 @@
 	      truncate-lines nil
 	      truncate-partial-width-windows nil
               load-prefer-newer t
-              fill-column 88)
+              fill-column 88
+              ;; always open *scratch* as initial buffer
+              initial-buffer-choice t)
 
 ;; Allowng breaking after CJK characters
 ;; and improves the word-wrapping for CJK text mixed with Latin text.
