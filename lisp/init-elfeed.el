@@ -444,6 +444,12 @@
             (elfeed-make-tagger :before "1 months ago"
                                 :remove 'unread))
 
+  ;; I don't read this.
+  (add-hook 'elfeed-new-entry-hook
+            (elfeed-make-tagger :entry-title "datasette"
+                                :feed-title "Simon Willison"
+                                :remove 'unread))
+
   (add-hook 'elfeed-new-entry-hook
             (elfeed-make-tagger
              :entry-title (rx (or (seq (any "wW") "eeknote")
