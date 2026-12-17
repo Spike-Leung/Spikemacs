@@ -34,6 +34,8 @@
 ;; Prevent package.el loading packages prior to their init-file loading.
 (setq package-enable-at-startup nil)
 
+;; I don't want to see the warning on every setup
+(setq straight-check-dependency-versions nil)
 
 ;; make the package download by straight.el always load, avoid conflict with built-in
 ;; see: https://github.com/radian-software/straight.el/issues/1146
