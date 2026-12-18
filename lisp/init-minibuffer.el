@@ -4,8 +4,15 @@
 
 
 
-(setq enable-recursive-minibuffers t)
+(setq enable-recursive-minibuffers t ; 允許 minibuffer 嵌套
+      ;; 當 minibuffer-depth-indicate-mode 有默認值時，會顯示 (default default-value)
+      ;; 這個設置將其變成 (default-value)
+      minibuffer-default-prompt-format " [%s]")
+
+;; 顯示嵌套的 minibuffer 層級
 (minibuffer-depth-indicate-mode 1)
+;; 當有輸入時，不顯示默認值
+(minibuffer-electric-default-mode 1)
 
 (if (boundp 'use-short-answers)
     (setq use-short-answers t)
