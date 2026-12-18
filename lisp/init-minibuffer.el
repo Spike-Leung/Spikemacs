@@ -17,6 +17,10 @@
 ;; `find-file' 時如果直接輸入新的路徑，shadow 原來默認的路徑
 (file-name-shadow-mode 1)
 
+;; 避免 curosr 移動到 minibuffer prompt
+(add-hook 'minibuffer-setup-hook #'cursor-intangible-mode)
+(setq minibuffer-prompt-properties
+      '(read-only t cursor-intangible t face minibuffer-prompt))
 (if (boundp 'use-short-answers)
     (setq use-short-answers t)
   (fset 'yes-or-no-p 'y-or-n-p))
