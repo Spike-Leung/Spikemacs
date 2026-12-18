@@ -21,6 +21,10 @@
 (add-hook 'minibuffer-setup-hook #'cursor-intangible-mode)
 (setq minibuffer-prompt-properties
       '(read-only t cursor-intangible t face minibuffer-prompt))
+
+;; 讓 crm-prompt 顯示暗一些，和 prompt 區分開
+(setq crm-prompt (format "%s %%p" (propertize "[%d]" 'face 'shadow)))
+
 (if (boundp 'use-short-answers)
     (setq use-short-answers t)
   (fset 'yes-or-no-p 'y-or-n-p))
