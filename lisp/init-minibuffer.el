@@ -189,7 +189,9 @@
   :diminish
   :hook (after-init . which-key-mode)
   :custom
-  (which-key-max-description-length nil))
+  (which-key-max-description-length nil)
+  ;; 這個提示我很少用到，而且它會影响輸入實際的快捷鍵
+  (which-key-use-C-h-commands nil))
 
 
 
