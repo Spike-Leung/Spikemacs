@@ -14,6 +14,9 @@
 ;; 當有輸入時，不顯示默認值
 (minibuffer-electric-default-mode 1)
 
+;; `find-file' 時如果直接輸入新的路徑，shadow 原來默認的路徑
+(file-name-shadow-mode 1)
+
 (if (boundp 'use-short-answers)
     (setq use-short-answers t)
   (fset 'yes-or-no-p 'y-or-n-p))
