@@ -30,7 +30,7 @@
    (eshell-mode . (lambda () (setq-local corfu-auto nil))))
   :custom
   (corfu-auto-delay 0.85)
-  (corfu-popupinfo-delay '(1.25 . 0.5))
+  (corfu-popupinfo-delay '(1.25 . 0.25))
   (corfu-preview-current nil)
   :config
   (setq-default corfu-auto t
