@@ -5,6 +5,7 @@
 
 
 (setq enable-recursive-minibuffers t)
+(minibuffer-depth-indicate-mode 1)
 
 (if (boundp 'use-short-answers)
     (setq use-short-answers t)
