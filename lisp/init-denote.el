@@ -105,9 +105,11 @@ function)."
        (t "")))))
 
 (use-package denote-silo)
+
 (use-package denote-org
   :commands
   (denote-org-dblock-insert-links))
+
 (use-package denote-data
   :straight (denote-data
              :type git
@@ -116,6 +118,15 @@ function)."
              :branch "main")
   :config
   (denote-data-mode 1))
+
+(use-package denote-completion
+  :straight (denote-completion
+             :type git
+             :host github
+             :repo "protesilaos/denote-completion"
+             :branch "main")
+  :init
+  (add-hook 'completion-at-point-functions #'denote-completion-link-everywhere))
 
 
 
