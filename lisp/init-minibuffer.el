@@ -65,9 +65,9 @@
 
 
 (use-package embark
-  :hook (after-init . embark-auto-prefix-help-mode)
-  :diminish embark-auto-prefix-help-mode
   :after (vertico)
+  :init
+  (setq prefix-help-command #'embark-prefix-help-command)
   :bind
   (("C-." . embark-act)
    ("M-." . embark-dwim)
@@ -77,11 +77,7 @@
   (keymap-set embark-region-map "W" #'spike-leung/webjump-symbol-at-point)
   (keymap-set embark-region-map "H" #'spike-leung/handian--query)
   (keymap-set embark-url-map "D" #'spike-leung/embark--browse-url-domain)
-  (add-to-list 'vertico-multiform-categories '(embark-keybinding grid))
-  (setq prefix-help-command #'embark-prefix-help-command
-        embark-auto-prefix-help-delay 5
-        ;; 默認不彈出 Embark Actions 菜單，可以通過 C-h 喚醒
-        embark-indicators '(embark-minimal-indicator
+  (setq embark-indicators '(embark-minimal-indicator ; 默認不彈出 Embark Actions 菜單，可以通過 C-h 喚醒
                             embark-highlight-indicator
                             embark-isearch-highlight-indicator))
 
