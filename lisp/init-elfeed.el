@@ -409,10 +409,10 @@
 
     (defface elfeed-search-zine-face
       `((((background dark))
-         :foreground ,(modus-themes-get-color-value 'cyan-warmer nil 'modus-vivendi-tinted)
+         :foreground ,(modus-themes-get-color-value 'blue-warmer nil 'modus-vivendi-tinted)
          :weight extra-bold)
         (((background light))
-         :foreground ,(modus-themes-get-color-value 'cyan-warmer nil 'modus-operandi-tinted)
+         :foreground ,(modus-themes-get-color-value 'blue-warmer nil 'modus-operandi-tinted)
          :weight extra-bold))
       "Marks zine or weekly related tag.")
 
@@ -427,10 +427,10 @@
 
     (defface elfeed-search-podcast-face
       `((((background dark))
-         :foreground ,(modus-themes-get-color-value 'blue-cooler nil 'modus-vivendi-tinted)
+         :foreground ,(modus-themes-get-color-value 'cyan-intense nil 'modus-vivendi-tinted)
          :weight extra-bold)
         (((background light))
-         :foreground ,(modus-themes-get-color-value 'bg-cyan-intense nil 'modus-operandi-tinted)
+         :foreground ,(modus-themes-get-color-value 'cyan-intense nil 'modus-operandi-tinted)
          :weight extra-bold))
       "Marks podcast related tag."))
 
