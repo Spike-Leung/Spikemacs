@@ -444,12 +444,6 @@
             (elfeed-make-tagger :before "1 months ago"
                                 :remove 'unread))
 
-  ;; I don't read this.
-  (add-hook 'elfeed-new-entry-hook
-            (elfeed-make-tagger :entry-title "datasette"
-                                :feed-title "Simon Willison"
-                                :remove 'unread))
-
   (add-hook 'elfeed-new-entry-hook
             (elfeed-make-tagger
              :entry-title (rx (or (seq (any "wW") "eeknote")
@@ -471,6 +465,21 @@
                                (seq "Week" (* anychar) "Links")))
              :add 'links))
 
+
+  (defun spike-leung/elfeed--auto-unread-tagger (keys-list)
+    "Auto mark entry as unread.
+KEYS-LIST is a list of plist that pass to `elfeed-make-tagger'."
+    (dolist (keys keys-list)
+      (add-hook 'elfeed-new-entry-hook
+                (apply #'elfeed-make-tagger
+                       (append keys (list :remove 'unread))))))
+
+  ;; Posts that I seldom read, make them unread by default.
+  (spike-leung/elfeed--auto-unread-tagger
+   `((:feed-title "Simon Willison" :entry-title "datasette")
+     (:feed-title "An Archaeopteryx" :entry-title ,(rx "Week" (* anychar) "Digest"))
+     (:feed-title "theTangentSpace" :entry-title "Weekly digest")
+     (:feed-title "Tracy Durnell" :entry-title "Weeknotes")))
 
   (defun spike-leung/preview-elfeed-with-olivetti ()
     "Preview elfeed with `olivetti-mode'."
