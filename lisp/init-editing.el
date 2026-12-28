@@ -197,6 +197,8 @@
 
 
 
+(use-package pinyinlib)
+
 (use-package avy
   :bind (("M-g l" . avy-goto-line)
          ("C-c C-j" . avy-resume)
@@ -211,8 +213,15 @@
         avy-background t
         avy-timeout-seconds 0.8)
 
+  (defun spike-leung/avy-goto-char-timer-re-builder (avy-text)
+    "An re-builder for `avy--read-candidates'.AVY-TEXT is the text to match."
+    (pinyinlib-build-regexp-string avy-text nil t))
+
   ;; see: https://emacs-china.org/t/avy-avy-goto-char-timer/20900/2
-  ;; make avy-goto-char-timer work both for English and Chinese
+  ;; make `avy-goto-char-timer' work both for English and Chinese
+  ;; I only use `avy-goto-char-timer',
+  ;; if you use other avy functions and want to support Chinese,
+  ;; try `ace-pinyin'
   (defun spike-leung/avy-goto-char-timer (&optional arg)
     (interactive "P")
     (let ((avy-all-windows (if arg
@@ -220,15 +229,8 @@
                              avy-all-windows)))
       (avy-with avy-goto-char-timer
                 (setq avy--old-cands (avy--read-candidates
-                                      'pinyinlib-build-regexp-string))
+                                      'spike-leung/avy-goto-char-timer-re-builder))
                 (avy-process avy--old-cands)))))
-
-;; "ace-pinyin" to support chinese
-(use-package ace-pinyin
-  :config
-  (ace-pinyin-global-mode +1)
-  ;; support traditional chinese
-  (setq ace-pinyin-simplified-chinese-only-p nil))
 
 
 
