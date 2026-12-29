@@ -112,7 +112,10 @@ PREFIX should be one of modus, ef, doric, au."
   (cond
    ((eq 'modus prefix) (modus-themes-load-random variant))
    ((eq 'au prefix) (au-themes-load-random variant))
-   ((eq 'doric prefix) (doric-themes-load-random variant))
+   ((eq 'doric prefix)
+    (if (eq variant 'light)
+        (doric-themes-load-random-light)
+      (doric-themes-load-random-dark)))
    ((eq 'ef prefix)
     (if (eq variant 'light)
         (ef-themes-load-random-light)
