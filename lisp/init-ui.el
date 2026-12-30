@@ -105,21 +105,18 @@
         (funcall dark-fn)
       (funcall light-fn))))
 
-(defun spike-leung/themes-load-random--variant (variant prefix)
-  "Random load theme with VARIANT and PREFIX.
+(defun spike-leung/themes-load-random--variant (variant family)
+  "Random load theme with VARIANT and FAMILY.
 VARIANT should be light or dark,
-PREFIX should be one of modus, ef, doric, au."
-  (cond
-   ((eq 'modus prefix) (modus-themes-load-random variant))
-   ((eq 'au prefix) (au-themes-load-random variant))
-   ((eq 'doric prefix)
-    (if (eq variant 'light)
-        (doric-themes-load-random-light)
-      (doric-themes-load-random-dark)))
-   ((eq 'ef prefix)
-    (if (eq variant 'light)
-        (ef-themes-load-random-light)
-      (ef-themes-load-random-dark)))))
+FAMILY should be one of modus, ef, doric, au."
+  (let ((modus-themes-include-derivatives-mode t))
+    (cond
+     ((eq 'au family) (au-themes-load-random variant))
+     ((eq 'ef family) (let ((ef-themes-take-over-modus-themes-mode t))
+                        (modus-themes-load-random variant)))
+     ((eq 'doric family) (let ((doric-themes-take-over-modus-themes-mode t))
+                           (modus-themes-load-random variant)))
+     ((eq 'modus family) (modus-themes-load-random variant)))))
 
 (defun spike-leung/themes-load-random (&optional variant)
   "Random load themes.
@@ -134,19 +131,19 @@ If pass VARIANT as argument, random by VARIANT, may be light or dark."
   (require 'doric-themes)
   (require 'au-themes)
   (let ((time-phase (spike-leung/get-day-phase-by-time))
-        (prefix (seq-random-elt
+        (family (seq-random-elt
                  (flatten-list
                   (seq-mapcat
                    (lambda (spec) (make-list (car spec) (cdr spec)))
                    '((2 modus) (2 au) (4 doric) (4 ef)))))))
     (if variant
-        (spike-leung/themes-load-random--variant variant prefix)
+        (spike-leung/themes-load-random--variant variant family)
       (cond
-       ((eq 'day time-phase) (spike-leung/themes-load-random--variant 'light prefix))
+       ((eq 'day time-phase) (spike-leung/themes-load-random--variant 'light family))
        ;; au-themes 對比度比較低
        ;; 黎明和黃昏天色較暗，亮色主題會顯得太亮，暗色主題又太暗，au-themes 就剛好
        ((or (eq 'dawn time-phase) (eq 'dusk time-phase)) (au-themes-load-random-light))
-       ((eq 'night time-phase) (spike-leung/themes-load-random--variant 'dark prefix))))
+       ((eq 'night time-phase) (spike-leung/themes-load-random--variant 'dark family))))
     (if (eq 'night time-phase)
         (setq spike-leung/current-theme-variant 'dark)
       (setq spike-leung/current-theme-variant 'light))))
