@@ -215,7 +215,7 @@
 
   (defun spike-leung/avy-goto-char-timer-re-builder (avy-text)
     "An re-builder for `avy--read-candidates'.AVY-TEXT is the text to match."
-    (pinyinlib-build-regexp-string avy-text nil t))
+    (pinyinlib-build-regexp-string avy-text nil t nil t))
 
   ;; see: https://emacs-china.org/t/avy-avy-goto-char-timer/20900/2
   ;; make `avy-goto-char-timer' work both for English and Chinese
@@ -228,9 +228,9 @@
                                (not avy-all-windows)
                              avy-all-windows)))
       (avy-with avy-goto-char-timer
-                (setq avy--old-cands (avy--read-candidates
-                                      'spike-leung/avy-goto-char-timer-re-builder))
-                (avy-process avy--old-cands)))))
+        (setq avy--old-cands (avy--read-candidates
+                              'spike-leung/avy-goto-char-timer-re-builder))
+        (avy-process avy--old-cands)))))
 
 
 
