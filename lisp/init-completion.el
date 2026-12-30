@@ -5,6 +5,13 @@
 
 (setq tab-always-indent 'complete)
 
+;; ignore case-sensitively
+(setq-default case-fold-search t)
+(setq completion-ignore-case t)
+(setq read-buffer-completion-ignore-case t)
+(setq read-file-name-completion-ignore-case t)
+(setq minibuffer-history-case-insensitive-variables t)
+
 
 ;;; hippie-expand
 
