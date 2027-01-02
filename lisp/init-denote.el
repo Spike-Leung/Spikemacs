@@ -116,8 +116,7 @@ function)."
              :host github
              :repo "protesilaos/denote-data"
              :branch "main")
-  :config
-  (denote-data-mode 1))
+  :hook (after-init . denote-data-mode))
 
 (use-package denote-completion
   :straight (denote-completion
