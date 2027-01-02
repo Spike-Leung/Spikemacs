@@ -211,7 +211,7 @@
   (setq avy-style 'at-full
         ;; 移除所有的高亮，avy 标记会更突出
         avy-background t
-        avy-timeout-seconds 0.55)
+        avy-timeout-seconds 0.65)
 
   (defun spike-leung/avy-goto-char-timer-re-builder (avy-text)
     "An re-builder for `avy--read-candidates'.AVY-TEXT is the text to match."
