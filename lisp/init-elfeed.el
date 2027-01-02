@@ -7,7 +7,7 @@
 
 (use-package elfeed
   :custom
-  (elfeed-search-filter "@8days +unread")
+  (elfeed-search-filter "@15days +unread")
   (elfeed-confirm-browse-url nil)
   (elfeed-search-confirm-tag nil)
   (elfeed-search-separator-date-format "%Y-%m-%d")
