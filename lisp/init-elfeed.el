@@ -488,6 +488,7 @@ KEYS-LIST is a list of plist that pass to `elfeed-make-tagger'."
      (:feed-title "theTangentSpace" :entry-title "Weekly digest")
      (:feed-title "Tracy Durnell" :entry-title "Weeknotes")))
 
+  (require 'sort)
   (defun spike-leung/elfeed-feeds-sort (&optional beg end)
     "Sort `elfeed-feeds' entries by `:title' between BEG and END."
     (interactive "R")
